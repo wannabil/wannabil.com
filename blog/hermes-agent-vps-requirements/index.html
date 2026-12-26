@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <title>Hermes Agent VPS Requirements: What My Server Really Uses</title>
+    <meta name="description" content="Hermes Agent needs 1 GB of RAM at minimum and 2 to 4 GB recommended. My busy server needed 7.7 GB. See 447 real readings, sizes and monthly cost.">
+    <link rel="canonical" href="https://wannabil.com/blog/hermes-agent-vps-requirements/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Hermes Agent VPS Requirements: What My Server Really Uses">
+    <meta property="og:description" content="Hermes Agent needs 1 GB of RAM at minimum and 2 to 4 GB recommended. My busy server needed 7.7 GB. See 447 real readings, sizes and monthly cost.">
+    <meta property="og:url" content="https://wannabil.com/blog/hermes-agent-vps-requirements/">
+    <meta property="og:image" content="https://wannabil.com/blog/hermes-agent-vps-requirements/images/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "@id": "https://wannabil.com/blog/hermes-agent-vps-requirements/#article", "headline": "Hermes Agent VPS Requirements: What My Server Really Uses", "description": "Hermes Agent needs 1 GB of RAM at minimum and 2 to 4 GB recommended. My busy server needed 7.7 GB. See 447 real readings, sizes and monthly cost.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "inLanguage": "en", "mainEntityOfPage": "https://wannabil.com/blog/hermes-agent-vps-requirements/", "author": {"@type": "Person", "@id": "https://wannabil.com/#person", "name": "Wan Nabil", "url": "https://wannabil.com/about"}, "publisher": {"@id": "https://wannabil.com/#person"}, "image": ["https://wannabil.com/blog/hermes-agent-vps-requirements/images/og.png", "https://wannabil.com/blog/hermes-agent-vps-requirements/images/memory-needed.png"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://wannabil.com/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://wannabil.com/blog/"}, {"@type": "ListItem", "position": 3, "name": "Hermes Agent VPS requirements"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the minimum requirement for Hermes Agent?", "acceptedAnswer": {"@type": "Answer", "text": "The Hermes docs list 1 GB of memory, 1 CPU core and 500 MB of data disk as the minimum. They recommend 2 to 4 GB, 2 cores and 2 GB or more of disk. If the agent uses a browser, give it at least 2 GB."}}, {"@type": "Question", "name": "Do you need a VPS to run Hermes?", "acceptedAnswer": {"@type": "Answer", "text": "No. Hermes runs on a normal Linux, Mac or Windows computer. You need a server when it must keep answering messages and running scheduled jobs while your laptop is closed."}}, {"@type": "Question", "name": "Does Hermes Agent run 24/7?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if the computer it runs on stays on and the gateway is installed as a service. On a laptop it stops when the laptop sleeps. On a server that pauses when idle, scheduled jobs don't run during the pause."}}, {"@type": "Question", "name": "Does Hermes Agent need a GPU?", "acceptedAnswer": {"@type": "Answer", "text": "No, not when the AI model runs at a provider such as Anthropic, OpenAI or OpenRouter. You only need a GPU if you want to run the model itself on your own machine."}}, {"@type": "Question", "name": "What is the best VPS for Hermes Agent?", "acceptedAnswer": {"@type": "Answer", "text": "For one agent that is always on, any Linux VPS with 2 to 4 GB of memory works, so compare the monthly price and how close the server is to you. For an agent you only use for part of the day, a machine that stops billing while paused can cost less."}}]}]}</script>
+</head>
+<body>
+    <header>
+        <div class="site-header">
+            <div class="nav-container">
+                <a href="/" class="logo">Wan Nabil</a>
+                <nav>
+                    <a href="/">Home</a>
+                    <a href="/about">About</a>
+                    <a href="/blog/" class="active">Blog</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container animate-in">
+        <a href="/blog/" class="back-link">Back to writing</a>
+
+        <article>
+            <h1>Hermes Agent VPS Requirements: What My Server Really Uses</h1>
+            <p class="meta">By <a href="/about">Wan Nabil</a> · Dec 26, 2026</p>
+
+            <p><strong>Hermes Agent needs at least 1 GB of memory and 1 CPU core, and its docs recommend 2 to 4 GB and 2 cores.</strong> That fits one agent you chat with. My own server runs several agents, a browser and 100 scheduled jobs, and it needed 7.7 GB on a typical reading.</p>
+
+            <p>Most guides on this topic repeat the official table or test an empty install. I logged a server that does real work every day, so you can see both ends.</p>
+
+            <h2>Official Hermes Agent requirements</h2>
+            <p>These come from the <a href="https://hermesagent.com/docs/user-guide/docker#resource-limits" target="_blank" rel="noopener">Hermes Docker guide</a>, checked on December 26, 2026.</p>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Resource</th><th>Minimum</th><th>Recommended</th></tr></thead>
+                <tbody>
+                    <tr><td>Memory</td><td>1 GB</td><td>2 to 4 GB</td></tr>
+                    <tr><td>CPU</td><td>1 core</td><td>2 cores</td></tr>
+                    <tr><td>Disk for data</td><td>500 MB</td><td>2 GB or more</td></tr>
+                </tbody>
+            </table></div>
+            <p>The docs call the browser the most memory-hungry feature. Without it, 1 GB is enough. With it, they say to allow at least 2 GB.</p>
+
+            <h2>What my Hermes server really uses</h2>
+            <p>My server has 8 GB of memory and 4 CPUs, and runs Debian 13 with Hermes 0.23.6. A small script wrote down its memory about every 10 minutes from December 23 to 26, 2026. That gave 447 readings.</p>
+            <figure>
+                <img src="images/memory-needed.png" width="1200" height="675" alt="Bar chart of memory needed by a busy Hermes server: lowest 3.8 GB, typical 7.7 GB, highest 14.2 GB, with lines marking 2, 4 and 8 GB plans">
+                <figcaption>Memory needed means RAM in use plus swap in use. 447 readings, December 23 to 26, 2026.</figcaption>
+            </figure>
+            <ul>
+                <li><strong>Lowest reading:</strong> 3.8 GB</li>
+                <li><strong>Typical reading (the median):</strong> 7.7 GB</li>
+                <li><strong>Highest reading:</strong> 14.2 GB, which only fit because the server also has 8 GB of swap</li>
+                <li><strong>Readings above 4 GB:</strong> all but one of the 447</li>
+            </ul>
+            <p>Hermes was not the heavy part. When I split the memory by program on December 26, the Hermes gateway held about 0.7 GB. Chrome held about 2.9 GB. <strong>The browser used roughly four times more than the agent.</strong></p>
+            <p>Disk surprised me too. My Hermes folder has grown to 12 GB of chats, logs, skills and saved files, so a 10 GB plan would already be full.</p>
+            <p>Two limits on these numbers: the server also ran other work of mine during those days, and swap can hold things a program is no longer using. Read them as one busy real server, not a benchmark.</p>
+
+            <h2>Which VPS size should you pick?</h2>
+            <p>This is my own advice, based on the official table and the log above.</p>
+            <div class="table-wrap"><table>
+                <thead><tr><th>What Hermes will do</th><th>Memory</th><th>CPU</th></tr></thead>
+                <tbody>
+                    <tr><td>One agent, chat only</td><td>2 GB</td><td>1 core</td></tr>
+                    <tr><td>One agent that also uses a browser</td><td>4 GB</td><td>2 cores</td></tr>
+                    <tr><td>Several agents, a browser and many scheduled jobs</td><td>8 GB</td><td>4 cores</td></tr>
+                </tbody>
+            </table></div>
+            <p>Start with the smaller one. If the agent dies in the middle of a task and its log shows nothing, check whether the server ran out of memory before you blame Hermes.</p>
+
+            <h2>What does it cost per month?</h2>
+            <p>I run mine on <a href="https://bruny.dev/r/wnabil" target="_blank" rel="sponsored noopener">Bruny</a>, which bills by the second and doesn't charge for the machine while it is paused. DigitalOcean is here as a well-known regular VPS. Prices are from both websites on December 26, 2026, using 730 hours for a full month.</p>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Size</th><th>Bruny, always on</th><th>Bruny, 176 hours</th><th>DigitalOcean Basic</th></tr></thead>
+                <tbody>
+                    <tr><td>2 GB, 1 CPU</td><td>$13.14</td><td>$3.17</td><td>$12</td></tr>
+                    <tr><td>4 GB, 2 CPU</td><td>$24.09</td><td>$5.81</td><td>$24</td></tr>
+                    <tr><td>8 GB, 4 CPU</td><td>$52.56</td><td>$12.67</td><td>$48</td></tr>
+                </tbody>
+            </table></div>
+            <p>The 176 hours column is 8 hours a day for 22 working days. So the honest answer depends on your hours:</p>
+            <ul>
+                <li><strong>Always on:</strong> a regular VPS costs the same or a little less.</li>
+                <li><strong>Working hours only:</strong> a machine you can pause costs far less.</li>
+            </ul>
+            <p>The catch with pausing is that a paused machine doesn't run your scheduled jobs. If you want a report at 7am every day, the machine has to be awake at 7am. Bruny is also still in beta, and a region can run out of space, which means a paused machine may have to wait before it can start again. Keep a machine you depend on running.</p>
+            <p>The AI model is a separate bill. You pay that to your AI provider, whichever server you choose.</p>
+
+            <h2>How to run Hermes Agent on a VPS</h2>
+            <ol>
+                <li>Create a Linux server. Debian and Ubuntu both work.</li>
+                <li>Connect to it and install Hermes:
+                    <pre><code>curl -fsSL https://hermesagent.com/install.sh | bash</code></pre></li>
+                <li>Run the setup and choose your AI provider:
+                    <pre><code>hermes setup</code></pre></li>
+                <li>Send it one normal message in the terminal. Get that working before you add anything else.</li>
+                <li>Connect Telegram, Discord or another chat app:
+                    <pre><code>hermes gateway setup</code></pre></li>
+                <li>Install the gateway as a service, so it starts again after a reboot:
+                    <pre><code>sudo hermes gateway install --system</code></pre></li>
+            </ol>
+            <p>If you'd like to test this before paying, Bruny gives new personal accounts 100 free hours on a 4 GB machine, with no card. <a href="https://bruny.dev/r/wnabil" target="_blank" rel="sponsored noopener">Start the free trial here</a>.</p>
+            <p class="note">Disclosure: the Bruny links are my referral links, so I may earn a commission if you become a customer. I use Bruny for my own server.</p>
+
+            <h2>Common questions</h2>
+            <h3>What is the minimum requirement for Hermes Agent?</h3>
+            <p>The Hermes docs list 1 GB of memory, 1 CPU core and 500 MB of data disk as the minimum. They recommend 2 to 4 GB, 2 cores and 2 GB or more of disk. If the agent uses a browser, give it at least 2 GB.</p>
+            <h3>Do you need a VPS to run Hermes?</h3>
+            <p>No. Hermes runs on a normal Linux, Mac or Windows computer. You need a server when it must keep answering messages and running scheduled jobs while your laptop is closed.</p>
+            <h3>Does Hermes Agent run 24/7?</h3>
+            <p>Yes, if the computer it runs on stays on and the gateway is installed as a service. On a laptop it stops when the laptop sleeps. On a server that pauses when idle, scheduled jobs don't run during the pause.</p>
+            <h3>Does Hermes Agent need a GPU?</h3>
+            <p>No, not when the AI model runs at a provider such as Anthropic, OpenAI or OpenRouter. You only need a GPU if you want to run the model itself on your own machine.</p>
+            <h3>What is the best VPS for Hermes Agent?</h3>
+            <p>For one agent that is always on, any Linux VPS with 2 to 4 GB of memory works, so compare the monthly price and how close the server is to you. For an agent you only use for part of the day, a machine that stops billing while paused can cost less.</p>
+
+            <h2>Want it set up for your business?</h2>
+            <p>I set up Hermes for businesses in Malaysia through <a href="https://www.miraclemikhael.com/">Miracle Mikhael</a>. You can also <a href="mailto:nabil@wannabil.com">email me</a> with what you want the agent to do.</p>
+        </article>
+    </main>
+
+    <footer class="container">
+        <p>&copy; 2026 Wan Nabil</p>
+    </footer>
+</body>
+</html>
