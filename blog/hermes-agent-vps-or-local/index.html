@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <title>Hermes Agent: VPS or Local? What Stops When It Sleeps</title>
+    <meta name="description" content="Run Hermes Agent locally if your computer stays awake, or on a VPS if it sleeps. I switched my server off for three nights to see what stops.">
+    <link rel="canonical" href="https://wannabil.com/blog/hermes-agent-vps-or-local/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Hermes Agent: VPS or Local? What Stops When It Sleeps">
+    <meta property="og:description" content="Run Hermes Agent locally if your computer stays awake, or on a VPS if it sleeps. I switched my server off for three nights to see what stops.">
+    <meta property="og:url" content="https://wannabil.com/blog/hermes-agent-vps-or-local/">
+    <meta property="og:image" content="https://wannabil.com/blog/hermes-agent-vps-or-local/images/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "@id": "https://wannabil.com/blog/hermes-agent-vps-or-local/#article", "headline": "Hermes Agent: VPS or Local? What Stops When It Sleeps", "description": "Run Hermes Agent locally if your computer stays awake, or on a VPS if it sleeps. I switched my server off for three nights to see what stops.", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "inLanguage": "en", "mainEntityOfPage": "https://wannabil.com/blog/hermes-agent-vps-or-local/", "author": {"@type": "Person", "@id": "https://wannabil.com/#person", "name": "Wan Nabil", "url": "https://wannabil.com/about"}, "publisher": {"@id": "https://wannabil.com/#person"}, "image": ["https://wannabil.com/blog/hermes-agent-vps-or-local/images/og.png", "https://wannabil.com/blog/hermes-agent-vps-or-local/images/night-jobs.png"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://wannabil.com/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://wannabil.com/blog/"}, {"@type": "ListItem", "position": 3, "name": "Hermes Agent: VPS or local"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Hermes Agent work locally?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Hermes installs on macOS, Windows and Linux, and its chats, memory and skills are stored on that computer. Unless you also run the AI model locally, your messages still go to the AI provider you choose."}}, {"@type": "Question", "name": "Can I run Hermes Agent on a Mac mini?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. I run a Hermes gateway on an M6 Mac mini with 16 GB of memory. Set it to never sleep, install the gateway as a service, and turn on automatic restart after a power cut."}}, {"@type": "Question", "name": "How do I run Hermes Agent 24/7?", "acceptedAnswer": {"@type": "Answer", "text": "Use a computer or server that never sleeps, then run hermes gateway install so the gateway runs as a background service. Closing a MacBook lid still puts it to sleep, so a closed laptop is not a 24/7 setup."}}, {"@type": "Question", "name": "What happens to a scheduled job if the computer is asleep?", "acceptedAnswer": {"@type": "Answer", "text": "It does not run at its set time. By default, a repeating Hermes job runs once when the scheduler is back, however many times it was missed. A one-time reminder missed by more than two minutes is dropped, unless you turned on catch-up for it."}}, {"@type": "Question", "name": "Can I start locally and move to a VPS later?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The Hermes docs describe a backup command, hermes backup, for moving to another machine. Starting on your own computer costs nothing extra, so it is a good first step."}}]}]}</script>
+</head>
+<body>
+    <header>
+        <div class="site-header">
+            <div class="nav-container">
+                <a href="/" class="logo">Wan Nabil</a>
+                <nav>
+                    <a href="/">Home</a>
+                    <a href="/about">About</a>
+                    <a href="/blog/" class="active">Blog</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container animate-in">
+        <a href="/blog/" class="back-link">Back to writing</a>
+
+        <article>
+            <h1>Hermes Agent: VPS or Local? What Stops When It Sleeps</h1>
+            <p class="meta">By <a href="/about">Wan Nabil</a> · Dec 29, 2026</p>
+
+            <p><strong>Run Hermes Agent locally if the computer stays awake whenever you need the agent. Use a VPS if that computer sleeps, travels or gets switched off.</strong> When the machine is off, Hermes can't answer messages or start scheduled jobs.</p>
+
+            <p>I have numbers for this. I paused my own Hermes server for three nights in December 2026, on purpose, to save money. Then I checked the logs to see what stopped and what came back.</p>
+
+            <h2>Do you need a VPS for Hermes?</h2>
+            <p>Not always. This is how I would choose:</p>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Your situation</th><th>Where to run it</th></tr></thead>
+                <tbody>
+                    <tr><td>Trying Hermes, or using it only while you work</td><td>Your own laptop or PC</td></tr>
+                    <tr><td>You own a desktop or Mac mini that can stay on</td><td>That machine, with sleep turned off</td></tr>
+                    <tr><td>Jobs at night, but your only computer is a laptop</td><td>A VPS</td></tr>
+                    <tr><td>Other people message the agent at any hour</td><td>A VPS</td></tr>
+                    <tr><td>The agent works on private files that must stay at home</td><td>Your own machine</td></tr>
+                </tbody>
+            </table></div>
+
+            <h2>What stopped when my Hermes server was off</h2>
+            <p>The server went off between 10:20pm and 10:30pm on December 25, 26 and 27, and came back at 7am each time. That is 25 hours and 50 minutes in total. Five of my jobs are set to run every night inside that window. This is when each one finished:</p>
+            <figure>
+                <img src="images/night-jobs.png" width="1200" height="675" alt="Timeline of the night of December 25 to 26, 2026. The server is off from 10:20pm to 7am. Five jobs set for 11pm, 1am, 3am, 3am and 4am all finish between 7:00am and 7:19am instead.">
+                <figcaption>First night, December 25 to 26, 2026. All five jobs finished after the server was back, between 7:00am and 7:19am.</figcaption>
+            </figure>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Job and set time</th><th>Night before, server on</th><th>Dec 26</th><th>Dec 27</th><th>Dec 28</th></tr></thead>
+                <tbody>
+                    <tr><td>Email cleanup, 11pm</td><td>11:01pm</td><td>7:01am</td><td>7:01am</td><td>7:01am</td></tr>
+                    <tr><td>App check, 1am</td><td>1:10am</td><td>7:10am</td><td>7:10am</td><td>7:10am</td></tr>
+                    <tr><td>Data lookup, 3am</td><td>3:00am</td><td>7:01am</td><td>7:01am</td><td>7:01am</td></tr>
+                    <tr><td>Server backup, 3am</td><td>3:25am</td><td>7:19am</td><td>7:22am</td><td>7:04am, failed</td></tr>
+                    <tr><td>Browser cleanup, 4am</td><td>4:00am</td><td>7:00am</td><td>7:00am</td><td>7:00am</td></tr>
+                </tbody>
+            </table></div>
+            <p><strong>Nothing ran overnight, but none of the five was lost.</strong> Each ran once after the server came back. The backup failed on the third morning. I haven't linked that to the pause, but it shows that a late start doesn't mean the job got done.</p>
+            <p>The restart itself was quick. The server came back as a full boot, and Hermes was connected to Discord again about 30 seconds later on all three mornings.</p>
+
+            <h2>Which Hermes jobs catch up, and which are lost</h2>
+            <p>My five jobs came back because catch-up was on for each of them. These are the rules in the <a href="https://hermesagent.com/docs/user-guide/features/cron" target="_blank" rel="noopener">Hermes cron docs</a>, checked on December 29, 2026:</p>
+            <ul>
+                <li><strong>Repeating jobs</strong> run once when Hermes is back, by default. A job that missed 20 runs still runs once, not 20 times.</li>
+                <li><strong>One-time reminders</strong> missed by more than two minutes are dropped, unless catch-up is on for that reminder.</li>
+                <li><strong>Paused jobs</strong> never catch up.</li>
+            </ul>
+            <p>To choose for one job:</p>
+            <pre><code>hermes cron edit &lt;job&gt; --catch-up on</code></pre>
+            <p>Use <code>--catch-up off</code> for a job that is useless when late, such as a reminder to join a 9am call.</p>
+
+            <h2>What happens to messages while Hermes is off</h2>
+            <p>This depends on the chat app, and it is the bigger risk if customers write to your agent.</p>
+            <ul>
+                <li><strong>Telegram</strong> keeps waiting messages for up to 24 hours, and Hermes answers them in order when it starts, according to the <a href="https://hermesagent.com/docs/user-guide/messaging/telegram" target="_blank" rel="noopener">Telegram guide</a>.</li>
+                <li><strong>Discord</strong> messages sent during a long gap don't reach Hermes. The <a href="https://hermesagent.com/docs/user-guide/messaging/discord" target="_blank" rel="noopener">Discord guide</a> has a setting called <code>missed_message_backfill</code> that looks for them, and it is off by default.</li>
+                <li><strong>WhatsApp, in my own setup:</strong> nine messages in two chats arrived during the first night. None had been sent to my server again 49 minutes after it was back. I use a custom WhatsApp Business connection, not the one built into Hermes, so yours may behave differently.</li>
+            </ul>
+            <p>I have since gone back to leaving the server on all night.</p>
+
+            <h2>Hermes Agent on a Mac mini or a laptop</h2>
+            <p>Local works well when the machine never sleeps. I also run a Hermes gateway on an M6 Mac mini with 16 GB of memory. Its sleep setting is 0, which means never, it restarts by itself after a power cut, and today it has been up for 82 days.</p>
+            <p>A laptop is harder. On a Mac, this keeps the computer awake while Hermes is running:</p>
+            <pre><code>caffeinate -i -w $(cat ~/.hermes/gateway.pid) &amp;</code></pre>
+            <p>The <a href="https://hermesagent.com/docs/user-guide/multi-profile-gateways" target="_blank" rel="noopener">Hermes docs</a> warn that closing a MacBook lid still puts it to sleep. If you want to begin on a laptop anyway, I have a <a href="https://hermes.miraclemikhael.com/panduan/cara-pasang-ai-agent-di-laptop/">laptop install guide in Malay</a>.</p>
+
+            <h2>VPS or Mac mini: what each one costs</h2>
+            <p>Prices are from each company's website on December 29, 2026. A full month is 730 hours.</p>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Option</th><th>Memory</th><th>Cost</th></tr></thead>
+                <tbody>
+                    <tr><td>A computer you already own</td><td>Varies</td><td>Electricity only</td></tr>
+                    <tr><td><a href="https://www.apple.com/shop/buy-mac/mac-mini" target="_blank" rel="noopener">Mac mini M6</a></td><td>16 GB</td><td>From $899 once (RM 3,799 in Malaysia)</td></tr>
+                    <tr><td><a href="https://www.digitalocean.com/pricing/droplets" target="_blank" rel="noopener">DigitalOcean Basic</a></td><td>4 GB</td><td>$24 a month</td></tr>
+                    <tr><td><a href="https://bruny.dev/r/wnabil-wannabil" target="_blank" rel="sponsored noopener">Bruny</a> Small, always on</td><td>4 GB</td><td>$24.09 a month</td></tr>
+                </tbody>
+            </table></div>
+            <p>At $24 a month, a new Mac mini costs about the same as 37 months of a 4 GB server, before electricity. So don't buy one only to run a small agent. If you already own one, use it. Apple lists the M6 model at <a href="https://support.apple.com/en-my/103253" target="_blank" rel="noopener">4 watts when idle</a>.</p>
+            <p>The AI model is a separate bill in every row. For help with server size, see <a href="/blog/hermes-agent-vps-requirements/">what my Hermes server really uses</a>.</p>
+
+            <h2>Is it worth pausing the server at night?</h2>
+            <p>For me it wasn't. My server is an 8 GB Bruny machine at $0.072 an hour, and a paused machine isn't charged. Being off for 8 hours 40 minutes saves about $0.62 a night, or $19 a month. In return, night jobs ran late and WhatsApp messages from the night didn't come through by themselves.</p>
+            <p>Pausing makes sense when nobody needs the agent at night. For an agent that is always on, a regular VPS costs about the same, so Bruny has no price advantage there. It is also still in beta. If you want to test your own agent on a server first, new personal accounts get 100 free hours on a 4 GB machine, with no card. <a href="https://bruny.dev/r/wnabil-wannabil" target="_blank" rel="sponsored noopener">Start the free trial here</a>.</p>
+            <p class="note">Disclosure: the Bruny links are my referral links, so I may earn a commission if you become a customer. I use Bruny for my own server.</p>
+
+            <h2>How to run Hermes Agent 24/7</h2>
+            <p>The steps are the same on a VPS and at home:</p>
+            <ol>
+                <li>Turn off sleep on the machine.</li>
+                <li>Install the gateway as a service, so it runs in the background:
+                    <pre><code>hermes gateway install</code></pre>
+                    On a Linux server, use this one so it starts at boot:
+                    <pre><code>sudo hermes gateway install --system</code></pre></li>
+                <li>Check that the scheduler is running:
+                    <pre><code>hermes cron status</code></pre></li>
+                <li>Restart the machine once and send the agent a message. If it answers without you opening anything, it is ready.</li>
+            </ol>
+
+            <h2>Limits of this test</h2>
+            <p>This was one server over three nights. It was a planned pause that ended in a full boot. A laptop that wakes from sleep carries on from where it was, so its timing can differ. I didn't test a sleeping laptop.</p>
+
+            <h2>Common questions</h2>
+            <h3>Does Hermes Agent work locally?</h3>
+            <p>Yes. Hermes installs on macOS, Windows and Linux, and its chats, memory and skills are stored on that computer. Unless you also run the AI model locally, your messages still go to the AI provider you choose.</p>
+            <h3>Can I run Hermes Agent on a Mac mini?</h3>
+            <p>Yes. I run a Hermes gateway on an M6 Mac mini with 16 GB of memory. Set it to never sleep, install the gateway as a service, and turn on automatic restart after a power cut.</p>
+            <h3>How do I run Hermes Agent 24/7?</h3>
+            <p>Use a computer or server that never sleeps, then run <code>hermes gateway install</code> so the gateway runs as a background service. Closing a MacBook lid still puts it to sleep, so a closed laptop is not a 24/7 setup.</p>
+            <h3>What happens to a scheduled job if the computer is asleep?</h3>
+            <p>It does not run at its set time. By default, a repeating Hermes job runs once when the scheduler is back, however many times it was missed. A one-time reminder missed by more than two minutes is dropped, unless you turned on catch-up for it.</p>
+            <h3>Can I start locally and move to a VPS later?</h3>
+            <p>Yes. The Hermes docs describe a backup command, <code>hermes backup</code>, for moving to another machine. Starting on your own computer costs nothing extra, so it is a good first step.</p>
+
+            <h2>Want it set up for your business?</h2>
+            <p>I set up Hermes for businesses in Malaysia through <a href="https://www.miraclemikhael.com/">Miracle Mikhael</a>. You can also <a href="mailto:nabil@wannabil.com">email me</a> with what you want the agent to do.</p>
+        </article>
+    </main>
+
+    <footer class="container">
+        <p>&copy; 2026 Wan Nabil</p>
+    </footer>
+</body>
+</html>
