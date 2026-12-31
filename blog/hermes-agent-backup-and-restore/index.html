@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <title>Hermes Agent Backup and Restore: What Failed on My Server</title>
+    <meta name="description" content="Use hermes backup to save Hermes Agent and hermes import to restore it. My own backup missed the biggest file, so here is how to check yours.">
+    <link rel="canonical" href="https://wannabil.com/blog/hermes-agent-backup-and-restore/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Hermes Agent Backup and Restore: What Failed on My Server">
+    <meta property="og:description" content="Use hermes backup to save Hermes Agent and hermes import to restore it. My own backup missed the biggest file, so here is how to check yours.">
+    <meta property="og:url" content="https://wannabil.com/blog/hermes-agent-backup-and-restore/">
+    <meta property="og:image" content="https://wannabil.com/blog/hermes-agent-backup-and-restore/images/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "@id": "https://wannabil.com/blog/hermes-agent-backup-and-restore/#article", "headline": "Hermes Agent Backup and Restore: What Failed on My Server", "description": "Use hermes backup to save Hermes Agent and hermes import to restore it. My own backup missed the biggest file, so here is how to check yours.", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "inLanguage": "en", "mainEntityOfPage": "https://wannabil.com/blog/hermes-agent-backup-and-restore/", "author": {"@type": "Person", "@id": "https://wannabil.com/#person", "name": "Wan Nabil", "url": "https://wannabil.com/about"}, "publisher": {"@id": "https://wannabil.com/#person"}, "image": ["https://wannabil.com/blog/hermes-agent-backup-and-restore/images/og.png", "https://wannabil.com/blog/hermes-agent-backup-and-restore/images/nightly-size.png"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://wannabil.com/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://wannabil.com/blog/"}, {"@type": "ListItem", "position": 3, "name": "Hermes Agent backup and restore"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I restore a Hermes Agent backup?", "acceptedAnswer": {"@type": "Answer", "text": "Stop the gateway, then run hermes import with the path to your zip. It overwrites files that already exist in your Hermes folder, so try it in an empty folder first."}}, {"@type": "Question", "name": "Does hermes backup --quick save my memory files?", "acceptedAnswer": {"@type": "Answer", "text": "Not the ones in the memories folder. In my test on version 0.23.6, the quick snapshot had the chat database, settings, keys and scheduled jobs, but no MEMORY.md or USER.md. Use a full backup for those."}}, {"@type": "Question", "name": "Can I back up Hermes while it is running?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The Hermes docs say the backup command copies its databases safely while Hermes is running. Copying state.db by hand is riskier, because it can change during the copy."}}, {"@type": "Question", "name": "Can I back up Hermes Agent to GitHub?", "acceptedAnswer": {"@type": "Answer", "text": "Use GitHub for text such as skills and your own scripts, in a private repository. Do not upload the full backup zip. It holds your keys and logins, and GitHub blocks files larger than 100 MiB."}}, {"@type": "Question", "name": "How often should I back up Hermes Agent?", "acceptedAnswer": {"@type": "Answer", "text": "I do it every night, so I should lose one day at most. Weekly is enough if you only use the agent now and then. Also make a full backup before you update or move to another machine."}}]}]}</script>
+</head>
+<body>
+    <header>
+        <div class="site-header">
+            <div class="nav-container">
+                <a href="/" class="logo">Wan Nabil</a>
+                <nav>
+                    <a href="/">Home</a>
+                    <a href="/about">About</a>
+                    <a href="/blog/" class="active">Blog</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container animate-in">
+        <a href="/blog/" class="back-link">Back to writing</a>
+
+        <article>
+            <h1>Hermes Agent Backup and Restore: What Failed on My Server</h1>
+            <p class="meta">By <a href="/about">Wan Nabil</a> · Dec 31, 2026</p>
+
+            <p><strong>To back up Hermes Agent, run <code>hermes backup</code>. To restore it, run <code>hermes import</code> with the zip file it made.</strong> Then check that the zip is complete, because mine wasn't.</p>
+
+            <p>I ran the command on my own server on December 31, 2026. It made a 783 MB zip in 56 seconds, but left out my main chat database, the biggest file I have. The warning came at the very end. Below are the commands, a restore I tested, and what went wrong in two months of nightly backups.</p>
+
+            <h2>The Hermes backup command</h2>
+            <pre><code>hermes backup -o ~/hermes-full.zip</code></pre>
+            <p>These are the three kinds of copy you can make. I tested the first two on version 0.23.6. The third is from the <a href="https://hermesagent.com/docs/reference/cli-commands" target="_blank" rel="noopener">Hermes command reference</a>.</p>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Command</th><th>What it saves</th><th>Good for</th></tr></thead>
+                <tbody>
+                    <tr><td><code>hermes backup</code></td><td>All agents: chats, memory, skills, jobs, settings and keys</td><td>Moving, or losing the server</td></tr>
+                    <tr><td><code>hermes backup --quick</code></td><td>Chat database, settings, keys and jobs, kept on the same disk</td><td>Undoing a bad change</td></tr>
+                    <tr><td><code>hermes profile export work</code></td><td>One agent, here called "work"</td><td>Copying a single agent</td></tr>
+                </tbody>
+            </table></div>
+            <p><strong>The quick one did not save my memory files.</strong> <code>MEMORY.md</code> and <code>USER.md</code> were missing from it. It also sits on the same disk as Hermes, so it won't help if the server is gone.</p>
+
+            <h2>Check that your backup is complete</h2>
+            <p>This is what my full backup said at the end:</p>
+            <pre><code>Archive kept, but 4 file(s) could not be added:
+  state.db: SQLite safe copy failed</code></pre>
+            <p>The log gave the reason: <code>database or disk is full</code>. My <code>state.db</code>, the file with all the chats, is 4.5 GB. The disk had about 3 GB free. The other three files were old job outputs that were gone by the time the backup reached them.</p>
+            <p>I ran it twice and got the same result both times. The copy also fills the disk for a moment, which can upset other things on the same server. Free up space before you try.</p>
+            <p>So check two things:</p>
+            <ol>
+                <li><strong>Before:</strong> have more free space than the size of <code>state.db</code> plus the zip.
+                    <pre><code>ls -lh ~/.hermes/state.db
+df -h ~</code></pre></li>
+                <li><strong>After:</strong> look for the database inside the zip.
+                    <pre><code>unzip -l ~/hermes-full.zip | grep state.db</code></pre>
+                    With several agents you will see one line for each. The main one is plain <code>state.db</code>, with no folder in front.</li>
+            </ol>
+            <p>If a script runs your backup, make it check the result too. The docs say the command exits with code 1 when any file is missing, even though it keeps the zip.</p>
+
+            <h2>How to restore a Hermes Agent backup</h2>
+            <p>Try it in an empty folder first. This leaves your real agent alone:</p>
+            <pre><code>T=$(mktemp -d)
+HERMES_HOME=$T hermes import ~/hermes-full.zip --force
+sqlite3 $T/state.db 'pragma integrity_check; select count(*) from sessions;'</code></pre>
+            <p>You want to see <code>ok</code> and a number of chats that looks right. Delete the folder afterwards, because it holds your keys.</p>
+            <p>I did this with a copy of one of my smaller agents. The backup took 1 second and the restore took under 6 seconds. All 24 chats, 494 messages and 3 scheduled jobs came back. The settings, keys and memory files were identical.</p>
+            <p>For the real restore, install Hermes on the new machine, then:</p>
+            <pre><code>hermes gateway stop
+hermes import ~/hermes-full.zip
+hermes gateway install</code></pre>
+            <p>The import overwrites files that are already there. On a new machine it also tries to start the agent by itself, so the last line may not be needed. The Hermes program itself is not in the zip, which is why you install it first.</p>
+
+            <h2>What went wrong in two months of nightly backups</h2>
+            <p>I don't use the built-in command for my nightly copy. My own script saves Hermes, my projects and my app databases, encrypts them, and sends them to online storage at 3am. The log I checked starts on October 30, 2026.</p>
+            <figure>
+                <img src="images/nightly-size.png" width="1200" height="675" alt="Bar chart of nightly backup size from December 14 to 31, 2026. It grows from 2.9 GB to 8.1 GB on December 30, then 7.1 GB on December 31. There is no backup on December 28. On December 29 and 30 the first try failed and a second try worked.">
+                <figcaption>Size of each encrypted backup in online storage, December 14 to 31, 2026.</figcaption>
+            </figure>
+            <p>These are the nights that failed:</p>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Date</th><th>What happened</th></tr></thead>
+                <tbody>
+                    <tr><td>Nov 24</td><td>Failed while splitting the file into parts</td></tr>
+                    <tr><td>Dec 3 and 4</td><td>Failed at the same step, two nights in a row</td></tr>
+                    <tr><td>Dec 28</td><td>Disk full. No copy for that night</td></tr>
+                    <tr><td>Dec 29</td><td>Disk full. My agent stopped replying to customers for over two hours. A second try worked</td></tr>
+                    <tr><td>Dec 30</td><td>Stopped itself: 5.3 GB free, 6.0 GB needed. A second try worked after a fix</td></tr>
+                </tbody>
+            </table></div>
+            <p>Some nights only half worked. The main file was saved, but between 1 and 10 of my 30 app databases were skipped, with a warning.</p>
+            <p>The worst part is what came after December 4. I have no copy from December 3 to 13, and no failure message after the first two nights. <strong>A backup that doesn't run sends no error.</strong> Look in your storage once a week and check the date of the newest file.</p>
+
+            <h2>Why the backup filled the disk</h2>
+            <p>My notes from October put the chat database at 86 MB. By December 31 it was 4.5 GB. My script made a full copy of it before compressing, so each night it needed more than 4 GB of spare disk.</p>
+            <p>Three changes fixed it:</p>
+            <ul>
+                <li><strong>Compress while reading.</strong> The database now goes straight into a compressed file of about 0.9 GB, with no full copy first.</li>
+                <li><strong>Upload in parts.</strong> Each 250 MB part is uploaded and deleted before the next one is made.</li>
+                <li><strong>Clean up after a failure.</strong> A failed run used to leave gigabytes behind, which kept the disk full.</li>
+            </ul>
+            <p>After the change, I unpacked the compressed chat database on another computer. It passed a full check with all 7,079 chats.</p>
+
+            <h2>Where to keep the backup</h2>
+            <p>Keep it somewhere other than the server. The zip holds passwords and keys, so encrypt it first:</p>
+            <pre><code>gpg --symmetric --cipher-algo AES256 ~/hermes-full.zip</code></pre>
+            <p>This asks for a passphrase and makes <code>hermes-full.zip.gpg</code>. To open it again:</p>
+            <pre><code>gpg -o hermes-full.zip -d hermes-full.zip.gpg</code></pre>
+            <p>Save the passphrase in a password manager, not on the server. Without it, nobody can open the backup, including you.</p>
+            <p>I use Cloudflare R2 for storage, and I keep daily copies for 30 days. My backup storage holds 110 GB today. At <a href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener">the R2 price that starts on January 1, 2027</a>, that is about $1.87 a month: $0.0185 per GB, with the first 10 GB free.</p>
+
+            <h3>Hermes Agent backup to GitHub</h3>
+            <p>GitHub suits the text parts: skills, your own scripts and notes. Use a private repository, and search for keys before you push. Don't put the full zip there. It has your logins inside, and <a href="https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github" target="_blank" rel="noopener">GitHub blocks files larger than 100 MiB</a>.</p>
+
+            <h2>Moving Hermes to a new server</h2>
+            <p>I have moved my agent between machines. These are my rules for next time:</p>
+            <ul>
+                <li><strong>Never run both at once.</strong> Two copies with the same bot token can answer every message twice and run every job twice. Stop the old one before you import on the new one, because the import can start it.</li>
+                <li><strong>Make the last backup after stopping the old one.</strong> Otherwise you lose the newest chats.</li>
+                <li><strong>Expect to sign in to websites again.</strong> Browser logins did not carry over from my Mac to Linux.</li>
+                <li><strong>Keep the old machine for a week.</strong> It is the easiest way back.</li>
+            </ul>
+            <p>If you are still choosing a machine, see <a href="/blog/hermes-agent-vps-requirements/">what my Hermes server really uses</a> and <a href="/blog/hermes-agent-vps-or-local/">whether to run it on a VPS or at home</a>.</p>
+
+            <h2>Does the server company back it up for you?</h2>
+            <p>Some do, so check your plan. A copy kept by the same company is handy for a quick undo, but keep one somewhere else too.</p>
+            <p>My server is on <a href="https://bruny.dev/r/wnabil-wannabil" target="_blank" rel="sponsored noopener">Bruny</a>. It sells snapshots at $0.08 per GB a month, and I found no automatic daily backup in its docs on December 31, 2026. It is also still in beta. If you want backups handled for you, pick a host that includes them.</p>
+            <p>A spare machine is useful for practising, though. New personal Bruny accounts get 100 free hours on a 4 GB machine, with no card. <a href="https://bruny.dev/r/wnabil-wannabil" target="_blank" rel="sponsored noopener">Start the free trial here</a>. Practise with a new test agent that has its own bot, not with your real backup. Importing the real one can start a second copy of your agent.</p>
+            <p class="note">Disclosure: the Bruny links are my referral links, so I may earn a commission if you become a customer. I use Bruny for my own server.</p>
+
+            <h2>What I haven't tested</h2>
+            <p>I have not restored my whole encrypted server copy from start to finish. I tested a small agent, and the big chat database by itself. The small test also ran on the same server, not on a new one. Your times will depend on how much you have.</p>
+
+            <h2>Common questions</h2>
+            <h3>How do I restore a Hermes Agent backup?</h3>
+            <p>Stop the gateway, then run <code>hermes import</code> with the path to your zip. It overwrites files that already exist in your Hermes folder, so try it in an empty folder first.</p>
+            <h3>Does hermes backup --quick save my memory files?</h3>
+            <p>Not the ones in the memories folder. In my test on version 0.23.6, the quick snapshot had the chat database, settings, keys and scheduled jobs, but no MEMORY.md or USER.md. Use a full backup for those.</p>
+            <h3>Can I back up Hermes while it is running?</h3>
+            <p>Yes. The Hermes docs say the backup command copies its databases safely while Hermes is running. Copying state.db by hand is riskier, because it can change during the copy.</p>
+            <h3>Can I back up Hermes Agent to GitHub?</h3>
+            <p>Use GitHub for text such as skills and your own scripts, in a private repository. Do not upload the full backup zip. It holds your keys and logins, and GitHub blocks files larger than 100 MiB.</p>
+            <h3>How often should I back up Hermes Agent?</h3>
+            <p>I do it every night, so I should lose one day at most. Weekly is enough if you only use the agent now and then. Also make a full backup before you update or move to another machine.</p>
+
+            <h2>Want it set up for your business?</h2>
+            <p>I set up Hermes for businesses in Malaysia through <a href="https://www.miraclemikhael.com/">Miracle Mikhael</a>. You can also <a href="mailto:nabil@wannabil.com">email me</a> with what you want the agent to do.</p>
+        </article>
+    </main>
+
+    <footer class="container">
+        <p>&copy; 2026 Wan Nabil</p>
+    </footer>
+</body>
+</html>
