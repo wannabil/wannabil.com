@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <title>Hermes Agent Cron Not Working? What Broke on My Server</title>
+    <meta name="description" content="Run hermes cron status first: jobs only fire while the gateway runs. Then see what broke my own scheduled jobs in three months, and the fixes.">
+    <link rel="canonical" href="https://wannabil.com/blog/hermes-agent-cron-not-working/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Hermes Agent Cron Not Working? What Broke on My Server">
+    <meta property="og:description" content="Run hermes cron status first: jobs only fire while the gateway runs. Then see what broke my own scheduled jobs in three months, and the fixes.">
+    <meta property="og:url" content="https://wannabil.com/blog/hermes-agent-cron-not-working/">
+    <meta property="og:image" content="https://wannabil.com/blog/hermes-agent-cron-not-working/images/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "@id": "https://wannabil.com/blog/hermes-agent-cron-not-working/#article", "headline": "Hermes Agent Cron Not Working? What Broke on My Server", "description": "Run hermes cron status first: jobs only fire while the gateway runs. Then see what broke my own scheduled jobs in three months, and the fixes.", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "inLanguage": "en", "mainEntityOfPage": "https://wannabil.com/blog/hermes-agent-cron-not-working/", "author": {"@type": "Person", "@id": "https://wannabil.com/#person", "name": "Wan Nabil", "url": "https://wannabil.com/about"}, "publisher": {"@id": "https://wannabil.com/#person"}, "image": ["https://wannabil.com/blog/hermes-agent-cron-not-working/images/og.png", "https://wannabil.com/blog/hermes-agent-cron-not-working/images/failure-causes.png"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://wannabil.com/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://wannabil.com/blog/"}, {"@type": "ListItem", "position": 3, "name": "Hermes Agent cron not working"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can Hermes run cron jobs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Hermes has its own scheduler, so you don't need the system crontab. The jobs run inside the gateway, which has to be running all the time. A normal chat window does not fire them."}}, {"@type": "Question", "name": "What happens if a Hermes cron job fails?", "acceptedAnswer": {"@type": "Answer", "text": "Hermes saves the error and should send you a message the first time. If the same error repeats, it stays quiet for 6 hours before reminding you. The job stays on its schedule and tries again at the next time."}}, {"@type": "Question", "name": "How do I change the Hermes cron timeout?", "acceptedAnswer": {"@type": "Answer", "text": "For AI jobs, set HERMES_CRON_TIMEOUT in seconds for the gateway. The default is 600 seconds without activity, and 0 means no limit. For scripts, set script_timeout_seconds under cron in config.yaml. The default is 3600 seconds."}}, {"@type": "Question", "name": "How do I see all my Hermes cron jobs?", "acceptedAnswer": {"@type": "Answer", "text": "Run hermes cron list. It shows each job, its next run, its last run and the last error. To see past problems for every job, run hermes cron incidents."}}, {"@type": "Question", "name": "Do Hermes cron jobs run when my laptop is asleep?", "acceptedAnswer": {"@type": "Answer", "text": "No. Nothing runs while the computer sleeps. When it wakes, a missed job may run late if it is still inside its catch-up window. The docs put that window at half the time between runs, from 2 minutes up to 2 hours."}}]}]}</script>
+</head>
+<body>
+    <header>
+        <div class="site-header">
+            <div class="nav-container">
+                <a href="/" class="logo">Wan Nabil</a>
+                <nav>
+                    <a href="/">Home</a>
+                    <a href="/about">About</a>
+                    <a href="/blog/" class="active">Blog</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container animate-in">
+        <a href="/blog/" class="back-link">Back to writing</a>
+
+        <article>
+            <h1>Hermes Agent Cron Not Working? What Broke on My Server</h1>
+            <p class="meta">By <a href="/about">Wan Nabil</a> · Jan 1, 2027</p>
+
+            <p><strong>If your Hermes Agent cron jobs are not running, type <code>hermes cron status</code> first.</strong> Jobs only fire while the Hermes gateway is running, and this command tells you if it is.</p>
+
+            <p>If the gateway is fine, the job itself is probably failing. My server has 80 active jobs today. From October 7 to December 30, 2026, Hermes recorded 121 separate problems with my jobs. For 58 of those, it has no record of sending me a message. Below are the checks to run, what broke, and what to do about it.</p>
+
+            <h2>Find the problem in four commands</h2>
+            <p>I ran these on version 0.23.6, in an empty test setup with two small script jobs. I broke one on purpose.</p>
+            <ol>
+                <li><strong>Is the scheduler running?</strong>
+                    <pre><code>hermes cron status</code></pre>
+                    You want <code>Gateway is running</code>. If you see <code>its cron jobs will NOT fire</code>, install the gateway as a service:
+                    <pre><code>hermes gateway install
+
+# Linux server: start at boot
+sudo hermes gateway install --system</code></pre></li>
+                <li><strong>Is the job there, and when does it run next?</strong>
+                    <pre><code>hermes cron list</code></pre>
+                    Check that it says <code>active</code>, and that the next run has the right time and time zone. The last error is here too.</li>
+                <li><strong>What failed before?</strong>
+                    <pre><code>hermes cron incidents</code></pre>
+                    This groups repeats of the same error, with the first and last time it was seen. <code>resolved</code> means a later run worked.</li>
+                <li><strong>Does it work now?</strong>
+                    <pre><code>hermes cron run report</code></pre>
+                    Use your own job's name in place of <code>report</code>. It does the job for real, so be careful with one that sends emails or takes payments.</li>
+            </ol>
+            <p><code>hermes cron runs</code> lists single runs, but don't count on it for old problems. On my busy server it only went back about four and a half hours. The incidents list went back to October.</p>
+
+            <h2>Don't rely on hermes cron doctor alone</h2>
+            <p><code>hermes cron doctor</code> is useful. It found my broken job and a script file I had renamed. But when I ran it with <strong>no gateway running at all</strong>, it said this:</p>
+            <pre><code>✓ Cron doctor found no issues
+  Checked 2 active job(s).</code></pre>
+            <p>At that moment, <code>hermes cron status</code> was saying that no job would fire. So run both. If a script checks for you, make it read the words. In my test, <code>status</code> returned exit code 0 even with the scheduler down.</p>
+
+            <h2>What broke my Hermes cron jobs</h2>
+            <figure>
+                <img src="images/failure-causes.png" width="1200" height="675" alt="Bar chart of 121 scheduled job problems by cause. Full disk 36, login stopped working 21, old folder path after a move 19, Hermes restarted mid-job 14, lost connection to the AI 11, script ran over one hour 3, AI usage limit 3, something else 14. All 19 problems after the move have no message on record.">
+                <figcaption>121 problems on my server, October 7 to December 30, 2026.</figcaption>
+            </figure>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Cause</th><th>Problems</th><th>No message on record</th></tr></thead>
+                <tbody>
+                    <tr><td>Full disk</td><td>36</td><td>2</td></tr>
+                    <tr><td>Login stopped working</td><td>21</td><td>14</td></tr>
+                    <tr><td>Old folder path after a move</td><td>19</td><td>19</td></tr>
+                    <tr><td>Hermes restarted mid-job</td><td>14</td><td>10</td></tr>
+                    <tr><td>Lost connection to the AI</td><td>11</td><td>9</td></tr>
+                    <tr><td>Script ran over one hour</td><td>3</td><td>0</td></tr>
+                    <tr><td>AI usage limit</td><td>3</td><td>1</td></tr>
+                    <tr><td>Something else</td><td>14</td><td>3</td></tr>
+                </tbody>
+            </table></div>
+            <p>One problem can cover many failed runs, because Hermes groups repeats of the same error. I sorted them by their error text. For the full disk I also went by the time, since 34 of the 36 came in one night.</p>
+            <p>Hermes also logs each AI run. From October 5 to January 1, 117 of 3,706 AI runs ended in an error, about 3 in 100. More than half of those came on October 8 and 9, mostly because the connection dropped.</p>
+
+            <h2>Jobs fail after moving to a new computer</h2>
+            <p>In early December I moved Hermes from a Mac to a Linux server. On December 5, jobs began to fail, and 19 of them were broken within two days. They included emails, payment alerts and a weekly security check.</p>
+            <p>Many of the errors looked like this:</p>
+            <pre><code>can't open file '/Users/me/.hermes/scripts/check.py':
+[Errno 2] No such file or directory</code></pre>
+            <p>A Mac keeps your files in <code>/Users/me</code>. Linux uses <code>/home/me</code>. My scripts still had the Mac folder written inside them. Look for yours:</p>
+            <pre><code>grep -rn "/Users/" ~/.hermes/scripts</code></pre>
+            <p>Check your own project folders too, because a job's script can load other files. The quick fix is to make the old path point to the new one:</p>
+            <pre><code>sudo mkdir -p /Users
+sudo ln -s /home/me /Users/me</code></pre>
+            <p>I did that on December 12, and those 19 errors have not come back. The cleaner fix is to use <code>~</code> or <code>$HOME</code> in every script, so the next move doesn't break them.</p>
+
+            <h2>Why I didn't notice for a week</h2>
+            <p>I checked five of the chat channels those jobs post to. Between the first failure and the fix, there was not one message in them, good or bad. I have not found out why.</p>
+            <p>Silence also looked normal. More than half of my AI runs, 1,989 of 3,706, had nothing to report and sent nothing, which is how I set them up. <strong>So a quiet channel can mean "all good" or "all broken".</strong></p>
+            <p>Three things help:</p>
+            <ul>
+                <li><strong>Have one job that always speaks.</strong> A short "still running" message each morning is enough. If it doesn't come, go and look.</li>
+                <li><strong>Read the incidents list once a week.</strong> It had all 19 errors, even though no message came.</li>
+                <li><strong>Check Hermes from outside Hermes.</strong> A stopped scheduler can't warn you. This line prints a warning only when the scheduler is down:
+                    <pre><code>hermes cron status 2>/dev/null | grep -q "Gateway is running" || echo "Hermes scheduler is down"</code></pre>
+                    I tested it with the gateway on and off. Run it from the system's own crontab, use the full path to <code>hermes</code>, and swap <code>echo</code> for something that reaches you.</li>
+            </ul>
+            <p>Even when messages work, you won't get one for every failure. My version sends the first one, then stays quiet about the same error for 6 hours.</p>
+
+            <h2>Other failures, and what to do</h2>
+            <h3>Full disk</h3>
+            <p>On December 29 my disk filled up during the nightly backup, and 16 jobs failed in about two hours. Check your space with <code>df -h ~</code>. I wrote about <a href="/blog/hermes-agent-backup-and-restore/">why my backup filled the disk</a> and how I fixed it.</p>
+            <h3>The AI login stopped working</h3>
+            <p>My errors said <code>no usable login</code> or <code>OAuth access token has been revoked</code>. This only affects jobs that use that login, so plain scripts can keep working and hide the problem. Sign in again as the same user that runs Hermes, then run one job by hand.</p>
+            <h3>Hermes restarted in the middle of a job</h3>
+            <p>An update or restart can cut off a job that is still working. Before you run it again, check what it already did, or you may send the same email twice. The docs say Hermes won't repeat a run by itself when it doesn't know how it ended.</p>
+            <h3>Lost connection or usage limit</h3>
+            <p>A dropped connection often clears by the next run. A usage limit doesn't clear until it resets, so spread out your heavy jobs. Use plain scripts for work that doesn't need AI. 53 of my 80 jobs are scripts only.</p>
+
+            <h2>Hermes cron timeout: two different limits</h2>
+            <ul>
+                <li><strong>AI jobs:</strong> stopped after 600 seconds with no activity. A long job is fine while it keeps working.</li>
+                <li><strong>Scripts:</strong> stopped after 3,600 seconds in total, which is one hour.</li>
+            </ul>
+            <p>Both numbers are from the <a href="https://hermesagent.com/docs/guides/cron-troubleshooting" target="_blank" rel="noopener">Hermes cron troubleshooting guide</a> and the <a href="https://hermesagent.com/docs/user-guide/features/cron" target="_blank" rel="noopener">cron docs</a>, read on January 1, 2027.</p>
+            <p><strong>Read the error, not just the label.</strong> Hermes marked 11 of my problems as <code>timeout</code>. Only 3 were scripts that reached the one-hour limit. Two were really a database file it couldn't open.</p>
+
+            <h2>Your computer has to stay on</h2>
+            <p>If Hermes is on a laptop, jobs stop when it sleeps. I tested <a href="/blog/hermes-agent-vps-or-local/">what stops and what comes back</a> by switching my own server off at night. For a server, see <a href="/blog/hermes-agent-vps-requirements/">how much memory Hermes needs</a>.</p>
+            <p>Mine runs on <a href="https://bruny.dev/r/wnabil-wannabil" target="_blank" rel="sponsored noopener">Bruny</a>, which is still in beta. A 4 GB machine is $0.033 an hour, and new personal accounts get 100 free hours with no card. <a href="https://bruny.dev/r/wnabil-wannabil" target="_blank" rel="sponsored noopener">Start the free trial here</a>. Bruny agents can sleep when idle, so check that setting before you rely on timed jobs. If you want one fixed monthly price, a normal VPS is simpler.</p>
+            <p class="note">Disclosure: the Bruny links are my referral links, so I may earn a commission if you become a customer. I use Bruny for my own server.</p>
+
+            <h2>What this page can't tell you</h2>
+            <p>This is one busy server, not a survey. Your jobs may fail for other reasons. Hermes only kept the first part of each long error, so I can't prove that all 19 failures after the move had the same cause. "No message on record" comes from Hermes' own list, and I only checked five channels by hand.</p>
+
+            <h2>Common questions</h2>
+            <h3>Can Hermes run cron jobs?</h3>
+            <p>Yes. Hermes has its own scheduler, so you don't need the system crontab. The jobs run inside the gateway, which has to be running all the time. A normal chat window does not fire them.</p>
+            <h3>What happens if a Hermes cron job fails?</h3>
+            <p>Hermes saves the error and should send you a message the first time. If the same error repeats, it stays quiet for 6 hours before reminding you. The job stays on its schedule and tries again at the next time.</p>
+            <h3>How do I change the Hermes cron timeout?</h3>
+            <p>For AI jobs, set <code>HERMES_CRON_TIMEOUT</code> in seconds for the gateway. The default is 600 seconds without activity, and 0 means no limit. For scripts, set <code>script_timeout_seconds</code> under cron in <code>config.yaml</code>. The default is 3600 seconds.</p>
+            <h3>How do I see all my Hermes cron jobs?</h3>
+            <p>Run <code>hermes cron list</code>. It shows each job, its next run, its last run and the last error. To see past problems for every job, run <code>hermes cron incidents</code>.</p>
+            <h3>Do Hermes cron jobs run when my laptop is asleep?</h3>
+            <p>No. Nothing runs while the computer sleeps. When it wakes, a missed job may run late if it is still inside its catch-up window. The docs put that window at half the time between runs, from 2 minutes up to 2 hours.</p>
+
+            <h2>Want it set up for your business?</h2>
+            <p>I set up Hermes for businesses in Malaysia through <a href="https://www.miraclemikhael.com/">Miracle Mikhael</a>. You can also <a href="mailto:nabil@wannabil.com">email me</a> with what you want the agent to do.</p>
+        </article>
+    </main>
+
+    <footer class="container">
+        <p>&copy; 2027 Wan Nabil</p>
+    </footer>
+</body>
+</html>
